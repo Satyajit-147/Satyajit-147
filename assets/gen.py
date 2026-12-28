@@ -104,41 +104,6 @@ def pills(svg, x, y, tags, maxw, size=13):
     return cy + 24
 
 
-def project_card(path, idx, title, desc, tags, w=480, tag_label="PROJECT", min_h=0, dry=False):
-    pad = 28
-    body_lines = wrap(desc, "body", 15, w - 2 * pad)
-    # height: label + title + desc + tags
-    svg = SVG(w, 10)
-    y = pad + 12
-    parts_y = {}
-    parts_y["label"] = y
-    y += 34
-    parts_y["title"] = y
-    y += 14
-    parts_y["desc"] = y + 16
-    y = parts_y["desc"] + (len(body_lines) - 1) * 22 + 22
-    # tags rows estimate
-    rows, cx = 1, 0
-    for t in tags:
-        tw = width(t, "mono", 13) + 28
-        if cx + tw > w - 2 * pad:
-            rows, cx = rows + 1, 0
-        cx += tw
-    parts_y["tags"] = y
-    h = max(int(y + rows * 32 - 8 + pad), min_h)
-    if dry:
-        return h
-    svg.h = h
-    frame(svg, w, h, idx)
-    svg.raw(f'<circle class="dot" cx="{pad+4}" cy="{parts_y["label"]-4}" r="4" fill="{A1}"/>')
-    svg.text(pad + 16, parts_y["label"], f"{tag_label} {idx:02d}" + ("  ·  ONGOING" if "Ongoing" in desc else ""), "mono", 12, DIM, 'letter-spacing="2"')
-    svg.text(pad, parts_y["title"], title, "title", 22, TEXT)
-    for i, ln in enumerate(body_lines):
-        svg.text(pad, parts_y["desc"] + i * 22, ln, "body", 15, MUTED)
-    pills(svg, pad, parts_y["tags"], tags, w - 2 * pad)
-    open(os.path.join(OUT, path), "w").write(svg.render(ANIM))
-
-
 def heading(path, label, w=980, h=56):
     svg = SVG(w, h)
     svg.raw(f'<defs><linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{A1}"/><stop offset="1" stop-color="{A2}" stop-opacity="0"/></linearGradient></defs>')
@@ -178,39 +143,119 @@ def interests(path, items, w=980):
     open(os.path.join(OUT, path), "w").write(svg.render(ANIM))
 
 
+REPO_ICON = ("M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8"
+             "a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 "
+             "4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.25.25 0 0 0-.3 0"
+             "L5.4 15.7a.25.25 0 0 1-.4-.2Z")
+PIN_ICON = ("M4.456.734a1.75 1.75 0 0 1 2.826.504l.613 1.327a3.08 3.08 0 0 0 2.084 1.707l2.454.584c1.332.317 1.8 1.972.832 "
+            "2.94L11.06 10l3.72 3.72a.748.748 0 0 1-.332 1.265.75.75 0 0 1-.729-.205L10 11.06l-2.204 2.205c-.968.968-2.623.5-"
+            "2.94-.832l-.584-2.454a3.08 3.08 0 0 0-1.707-2.084l-1.327-.613a1.75 1.75 0 0 1-.504-2.826L4.456.734Z")
+LINK, LANG = "#58a6ff", "#3572A5"
+
+
+def repo_lines(desc, w):
+    return wrap(desc, "body", 14, w - 48)
+
+
+def repo_card(svg, x, y, w, h, name, desc, stack, uid, pinned=False):
+    """Repository-style card: icon + name, description, language dot + stack."""
+    svg.raw(f'''<defs><radialGradient id="rg{uid}" cx="0" cy="0" r="1"><stop offset="0" stop-color="{A2}" stop-opacity=".14"/><stop offset="1" stop-color="{A2}" stop-opacity="0"/></radialGradient></defs>
+<rect x="{x+.5}" y="{y+.5}" width="{w-1}" height="{h-1}" rx="10" fill="#0d1117" stroke="#30363d"/>
+<rect x="{x+1}" y="{y+1}" width="{w-2}" height="{h-2}" rx="10" fill="url(#rg{uid})"/>
+<path d="{REPO_ICON}" transform="translate({x+24} {y+25})" fill="#7d8590"/>''')
+    svg.text(x + 48, y + 38, name, "title", 18, LINK)
+    if pinned:
+        svg.raw(f'<path d="{PIN_ICON}" transform="translate({x+w-40} {y+24})" fill="{A1}"/>')
+    for i, ln in enumerate(repo_lines(desc, w)):
+        svg.text(x + 24, y + 68 + i * 21, ln, "body", 14, "#9198a1")
+    by = y + h - 24
+    svg.raw(f'<circle cx="{x+30}" cy="{by-5}" r="6" fill="{LANG}"/>')
+    svg.text(x + 42, by, "Python", "body", 13, "#9198a1")
+    svg.text(x + 42 + width("Python", "body", 13) + 14, by, "  ·  ".join(stack), "mono", 13, "#7d8590")
+
+
+def card_height(desc, w):
+    return 68 + (len(repo_lines(desc, w)) - 1) * 21 + 62
+
+
+def pinned_card(path, p, w, h):
+    svg = SVG(w, h)
+    repo_card(svg, 0, 0, w, h, p[0], p[1], p[2], "p", pinned=True)
+    open(os.path.join(OUT, path), "w").write(svg.render())
+
+
+def carousel(path, items, w=980, cw=800, hold=4.0):
+    """Auto-sliding carousel: each card holds, then slides left; a clone of the first card makes the loop seamless."""
+    n, slide = len(items), 0.6
+    ch = max(card_height(d, cw) for _, d, _ in items)
+    h = ch + 44
+    svg = SVG(w, h)
+    period = n * (hold + slide)
+    kf, dot_kf = [], []
+    for i in range(n):
+        t0 = i * (hold + slide) / period * 100
+        t1 = (i * (hold + slide) + hold) / period * 100
+        kf += [f"{t0:.2f}%{{transform:translateX({-i*w}px)}}", f"{t1:.2f}%{{transform:translateX({-i*w}px)}}"]
+    kf.append(f"100%{{transform:translateX({-n*w}px)}}")
+    anim = (f".track{{animation:slide {period}s cubic-bezier(.65,0,.35,1) infinite}}"
+            f"@keyframes slide{{{''.join(kf)}}}")
+    for i in range(n):
+        a = i * (hold + slide) / period * 100
+        b = ((i + 1) * (hold + slide)) / period * 100
+        steps = "0%{opacity:.25}" if i else "0%{opacity:1}"
+        steps += f"{max(a-.01,0):.2f}%{{opacity:{1 if i == 0 else .25}}}{a:.2f}%{{opacity:1}}{b-.01:.2f}%{{opacity:1}}{b:.2f}%{{opacity:.25}}"
+        if i == 0:
+            steps = f"0%{{opacity:1}}{b-.01:.2f}%{{opacity:1}}{b:.2f}%{{opacity:.25}}{100-0.01:.2f}%{{opacity:.25}}100%{{opacity:1}}"
+        else:
+            steps += "100%{opacity:.25}"
+        anim += f".d{i}{{animation:d{i} {period}s step-end infinite}}@keyframes d{i}{{{steps}}}"
+    x0 = (w - cw) / 2
+    svg.raw(f'<defs><clipPath id="cc"><rect x="{x0}" y="0" width="{cw}" height="{ch}" rx="10"/></clipPath></defs><g clip-path="url(#cc)"><g class="track">')
+    for i, (name, desc, stack) in enumerate(items + items[:1]):
+        repo_card(svg, i * w + x0, 0, cw, ch, name, desc, stack, f"c{i}")
+    svg.raw("</g></g>")
+    for side, cx in (("‹", x0 / 2), ("›", w - x0 / 2)):
+        svg.raw(f'<circle cx="{cx}" cy="{ch/2}" r="22" fill="#161b22" stroke="#30363d"/>')
+        svg.text(cx - 6, ch / 2 + 9, side, "title", 28, "#c9d1d9")
+    for i in range(n):
+        dx = w / 2 + (i - (n - 1) / 2) * 20
+        svg.raw(f'<circle class="d{i}" cx="{dx}" cy="{ch+24}" r="4.5" fill="{A1}"/>')
+    open(os.path.join(OUT, path), "w").write(svg.render(anim))
+
+
 os.makedirs(OUT, exist_ok=True)
 header("header.svg")
 heading("h-interests.svg", "interests")
-heading("h-projects.svg", "projects")
+heading("h-pinned.svg", "pinned")
+heading("h-more.svg", "more projects")
 heading("h-activity.svg", "contributions")
 interests("interests.svg", ["Physical AI", "Robotic Manipulation", "Humanoid Locomotion", "Imitation Learning",
                             "Vision-Language-Action Models", "Reinforcement Learning", "Sim-to-Real", "World Models"])
 
-P = [
-    ("g1-blind-walking.svg", "G1 Blind Walking",
-     "A walking policy for the Unitree G1 humanoid that follows speed and turn commands using only IMU and joint encoders. "
-     "Trained with PPO in mjlab and tested unchanged in MuJoCo and PyBullet, with a domain randomization ablation.",
-     ["mjlab", "MuJoCo Warp", "RSL-RL PPO", "ONNX", "PyBullet"], 980),
-    ("vla-bimanual.svg", "VLA Bimanual Stacking",
-     "Two SO-101 arms stacking objects together, driven by vision-language-action policies trained on teleoperated demos.",
-     ["LeRobot", "ACT", "SmolVLA", "π0", "GR00T"], 480),
-    ("td3-autonav.svg", "TD3-AutoNav",
-     "A TD3 agent that drives a TurtleBot3 through Gazebo mazes from LiDAR scans and handles layouts it has never seen.",
-     ["ROS 2", "Gazebo", "Stable-Baselines3", "TD3"], 480),
-    ("cartesian-5dof.svg", "Cartesian Control, 5-DOF Arm",
-     "Real-time Cartesian teleoperation of a custom 5-DOF arm through MoveIt Servo and ros2_control on real motors.",
-     ["ROS 2", "MoveIt 2", "MoveIt Servo", "ros2_control"], 480),
-    ("vizdoom-qa.svg", "RL QA Tester (ViZDoom)",
-     "Ongoing team project: an RL tester explores generated Doom levels with planted bugs, checked against a hidden answer key.",
-     ["ViZDoom", "Gymnasium", "PyTorch", "PPO"], 480),
-    ("grayscale2rgb.svg", "grayscale2rgb",
-     "Colourises grayscale face images with a DDPM and a UNet conditioned on the grayscale input.",
-     ["PyTorch", "DDPM", "UNet"], 480),
-    ("stable-diffusion.svg", "Stable Diffusion from Scratch",
-     "Stable Diffusion v1.5 rebuilt module by module in PyTorch: VAE, CLIP text encoder, UNet and sampler.",
-     ["PyTorch", "CLIP", "VAE", "DDPM"], 480),
+PINNED = [
+    ("g1-blind-walking.svg", ("g1-blind-walking",
+     "Blind walking policy for the Unitree G1 humanoid using only IMU and joint encoders, tested sim-to-sim in MuJoCo and PyBullet.",
+     ["mjlab", "PPO", "ONNX"])),
+    ("vla-bimanual.svg", ("vla-bimanual-stacking",
+     "Two SO-101 arms stacking objects together with VLA policies trained on teleoperated demos.",
+     ["LeRobot", "SmolVLA", "π0"])),
+    ("td3-autonav.svg", ("TD3-AutoNav",
+     "TD3 agent driving a TurtleBot3 through Gazebo mazes from LiDAR, generalising to unseen layouts.",
+     ["ROS 2", "Gazebo", "SB3"])),
+    ("cartesian-5dof.svg", ("cartesian-control-5dof",
+     "Real-time Cartesian teleoperation of a custom 5-DOF arm through MoveIt Servo and ros2_control.",
+     ["ROS 2", "MoveIt 2"])),
 ]
-small_h = max(project_card(f, i, t, d, tags, w, dry=True) for i, (f, t, d, tags, w) in enumerate(P, 1) if w == 480)
-for i, (f, t, d, tags, w) in enumerate(P, 1):
-    project_card(f, i, t, d, tags, w, min_h=small_h if w == 480 else 0)
+ph = max(card_height(p[1], 480) for _, p in PINNED)
+for f, p in PINNED:
+    pinned_card(f, p, 480, ph)
+
+carousel("carousel.svg", [
+    ("VizDoom", "Ongoing team project: an RL tester explores generated Doom levels with planted bugs, checked against a hidden answer key.",
+     ["ViZDoom", "Gymnasium", "PPO"]),
+    ("grayscale2rgb", "Colourises grayscale face images with a DDPM and a UNet conditioned on the grayscale input.",
+     ["PyTorch", "DDPM", "UNet"]),
+    ("stable-diffusion", "Stable Diffusion v1.5 rebuilt module by module in PyTorch: VAE, CLIP text encoder, UNet and sampler.",
+     ["PyTorch", "CLIP", "VAE"]),
+])
 print("ok")

@@ -106,9 +106,10 @@ def pills(svg, x, y, tags, maxw, size=13):
 
 def heading(path, label, w=980, h=56):
     svg = SVG(w, h)
-    svg.raw(f'<defs><linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{A1}"/><stop offset="1" stop-color="{A2}" stop-opacity="0"/></linearGradient></defs>')
-    svg.text(0, 34, "//", "mono", 22, A1)
-    svg.text(34, 34, label, "title", 24, TEXT)
+    svg.raw(f'<defs><linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#7c6fd6" stop-opacity="0"/></linearGradient></defs>')
+    # transparent background: mid-tone colors that read on both GitHub light and dark themes
+    svg.text(0, 34, "//", "mono", 22, "#14b8a6")
+    svg.text(34, 34, label, "title", 24, "#7c6fd6")
     tw = 34 + width(label, "title", 24) + 18
     svg.raw(f'<rect x="{tw:.0f}" y="26" width="{w - tw:.0f}" height="1.5" fill="url(#hl)" opacity=".6"/>')
     open(os.path.join(OUT, path), "w").write(svg.render())

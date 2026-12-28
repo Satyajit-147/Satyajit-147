@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg"/>
-  <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg"/>
-  <img src="./assets/header-light.svg" width="100%" alt="Satyajit S. Robot learning and physical AI."/>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg"/>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg"/>
+  <img src="./assets/banner-light.svg" width="100%" alt="Satyajit S. Robot learning and physical AI."/>
 </picture>
 
 3rd-year Computer Science student at IIITDM Kancheepuram. I teach robots new skills from demonstrations and from trial and error, in simulation first and then on real hardware.

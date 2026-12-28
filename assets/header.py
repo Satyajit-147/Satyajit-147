@@ -139,7 +139,7 @@ def header(theme):
 <text x="430" y="196" font-family="hr" font-size="14" fill="{c["tag"]}">{escape(TAG)}</text>
 {arm(c)}
 </svg>'''
-    open(os.path.join(OUT, f"header-{theme}.svg"), "w").write(svg)
+    open(os.path.join(OUT, f"banner-{theme}.svg"), "w").write(svg)
 
 
 os.makedirs(OUT, exist_ok=True)

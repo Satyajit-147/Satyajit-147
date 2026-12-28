@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=9FD3FF&center=true&vCenter=true&width=640&lines=Robotics+%26+Physical+AI;Making+robot+arms+learn+from+demos;RL+agents+that+figure+it+out+themselves;ROS+2+%E2%80%A2+LeRobot+%E2%80%A2+PyTorch" alt="Typing SVG"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=9FD3FF&center=true&vCenter=true&width=640&lines=Robotics+%26+Physical+AI;Making+robot+arms+learn+from+demos;Teaching+a+humanoid+to+walk+blind;RL+agents+that+figure+it+out+themselves;ROS+2+%E2%80%A2+LeRobot+%E2%80%A2+PyTorch" alt="Typing SVG"/>
 </p>
 
 <p align="center">
@@ -23,6 +23,21 @@ Third-year **Computer Science** student at the **Indian Institute of Information
 <img src="https://readme-typing-svg.demolab.com?font=Righteous&size=32&duration=1400&pause=60000&color=9FD3FF&vCenter=true&repeat=false&width=700&height=50&lines=Featured+Projects" alt="Featured Projects"/>
 
 <table>
+  <tr>
+    <td colspan="2" valign="top">
+      <h4><a href="https://github.com/Satyajit-147/g1-blind-walking">🦿 Blind Humanoid Walking (Unitree G1)</a></h4>
+      <b>A humanoid that walks on what it can feel</b>
+      <p align="center"><a href="https://github.com/Satyajit-147/g1-blind-walking"><img src="https://github.com/Satyajit-147/g1-blind-walking/raw/main/docs/media/g1_walk_demo.gif" width="80%" alt="Unitree G1 walking in the deployment simulator"/></a></p>
+      <p>A PPO walking policy for the Unitree G1 that uses only the robot's own IMU and joint encoders, exported to ONNX and tested unchanged in two simulators it never trained in.</p>
+      <b>Highlights</b>
+      <ul>
+        <li>100% survival over 20 s on flat, rough and 10° slopes, with sensor noise, 0 to 20 ms delay and low friction</li>
+        <li>Recovers from 1.5 m/s pushes in both MuJoCo and PyBullet</li>
+        <li>Ablation: without domain randomization, turning error grows 4.5× under noise and delay (1.2× with it)</li>
+      </ul>
+      <b>Tech Stack:</b> mjlab (MuJoCo Warp), RSL-RL PPO, asymmetric actor-critic, ONNX, MuJoCo, PyBullet
+    </td>
+  </tr>
   <tr>
     <td width="50%" valign="top">
       <h4>🦾 VLA-Based Bimanual Collaborative Stacking</h4>
@@ -63,16 +78,15 @@ Third-year **Computer Science** student at the **Indian Institute of Information
       <b>Tech Stack:</b> ROS 2 Humble, MoveIt 2, MoveIt Servo, ros2_control
     </td>
     <td width="50%" valign="top">
-      <h4><a href="https://github.com/Satyajit-147/VizDoom">🎮 RL QA Tester (ViZDoom)</a></h4>
+      <h4><a href="https://github.com/Satyajit-147/VizDoom">🎮 RL QA Tester (ViZDoom)</a> <sub>ongoing</sub></h4>
       <b>An agent that plays Doom levels to find their bugs</b>
-      <p>A team project: testers explore generated levels with planted bugs, and their reports are scored against a hidden answer key.</p>
-      <b>Highlights</b>
+      <p>A team project, still in progress: an RL tester explores generated levels with planted bugs, and its reports are checked against a hidden answer key.</p>
+      <b>Status</b>
       <ul>
-        <li>Go-Explore tester explored 92% of a 12-room map and found 3 of 4 planted bugs on all 5 seeds</li>
-        <li>Bug detectors raised 0 false alarms on 104 bug-free maps</li>
-        <li>PPO, scripted and random testers compared on the same maps</li>
+        <li>Level generator and automatic bug checks in place</li>
+        <li>Training and evaluation of the RL tester in progress</li>
       </ul>
-      <b>Tech Stack:</b> ViZDoom, Gymnasium, PyTorch, PPO, Go-Explore
+      <b>Tech Stack:</b> ViZDoom, Gymnasium, PyTorch, PPO
     </td>
   </tr>
   <tr>
@@ -164,7 +178,7 @@ satyajit = {
     "studying":      "B.Tech CSE @ IIITDM Kancheepuram",
     "obsessed_with": ["Physical AI", "Robotic Manipulation", "Imitation Learning",
                       "Vision-Language-Action Models", "Reinforcement Learning", "World Models"],
-    "building_with": ["ROS 2", "MoveIt 2", "LeRobot", "PyTorch", "Gazebo", "MuJoCo"],
+    "building_with": ["ROS 2", "MoveIt 2", "LeRobot", "PyTorch", "Gazebo", "MuJoCo", "PyBullet"],
     "open_to":       "robotics internships and research collabs"
 }
 ```

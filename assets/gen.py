@@ -1,0 +1,216 @@
+"""Generate profile README cards as self-contained SVGs with embedded, subsetted fonts."""
+import base64, io, os, sys
+from xml.sax.saxutils import escape
+from fontTools.ttLib import TTFont
+from fontTools import subset
+
+OUT = sys.argv[1]
+FD = "/usr/share/fonts/truetype/ubuntu/"
+FONTS = {"title": FD + "Ubuntu-B.ttf", "body": FD + "Ubuntu-R.ttf", "mono": FD + "UbuntuMono-B.ttf"}
+_tt = {k: TTFont(v) for k, v in FONTS.items()}
+
+BG0, BG1 = "#0b1020", "#111a2e"
+TEXT, MUTED, DIM = "#e6edf7", "#9aa8bf", "#5b6b85"
+A1, A2 = "#5eead4", "#a78bfa"
+
+
+def width(text, kind, size):
+    f = _tt[kind]
+    cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
+    return sum(hmtx[cmap.get(ord(c), cmap[ord("?")])][0] for c in text) * size / upm
+
+
+def wrap(text, kind, size, maxw):
+    lines, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if width(t, kind, size) > maxw and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    return lines + [cur]
+
+
+def font_css(chars):
+    css = []
+    for kind, path in FONTS.items():
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["kern", "liga"]
+        f = TTFont(path)
+        s = subset.Subsetter(opts)
+        s.populate(text=chars[kind] + " ")
+        s.subset(f)
+        buf = io.BytesIO()
+        f.flavor = "woff2"
+        f.save(buf)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        css.append(f"@font-face{{font-family:'p-{kind}';src:url(data:font/woff2;base64,{b64}) format('woff2');}}")
+    return "".join(css)
+
+
+class SVG:
+    def __init__(self, w, h):
+        self.w, self.h, self.parts = w, h, []
+        self.chars = {"title": "", "body": "", "mono": ""}
+
+    def text(self, x, y, s, kind, size, fill, extra=""):
+        self.chars[kind] += s
+        self.parts.append(
+            f'<text x="{x:.1f}" y="{y:.1f}" font-family="p-{kind}" font-size="{size}" fill="{fill}" {extra}>{escape(s)}</text>')
+
+    def raw(self, s):
+        self.parts.append(s)
+
+    def render(self, anim=""):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
+                f'<style>{font_css(self.chars)}{anim}</style>' + "".join(self.parts) + "</svg>")
+
+
+ANIM = (".dot{animation:pulse 2.4s ease-in-out infinite}"
+        "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}"
+        ".sweep{animation:sweep 6s linear infinite}"
+        "@keyframes sweep{0%{transform:translateX(-40%)}100%{transform:translateX(140%)}}")
+
+
+def frame(svg, w, h, uid):
+    svg.raw(f'''<defs>
+<linearGradient id="bg{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{BG1}"/><stop offset="1" stop-color="{BG0}"/></linearGradient>
+<linearGradient id="bd{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{A1}" stop-opacity=".9"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".06"/><stop offset="1" stop-color="{A2}" stop-opacity=".7"/></linearGradient>
+<radialGradient id="gl{uid}" cx=".92" cy="0" r=".7"><stop offset="0" stop-color="{A2}" stop-opacity=".22"/><stop offset="1" stop-color="{A2}" stop-opacity="0"/></radialGradient>
+<linearGradient id="sw{uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{A1}" stop-opacity="0"/><stop offset=".5" stop-color="{A1}" stop-opacity=".9"/><stop offset="1" stop-color="{A1}" stop-opacity="0"/></linearGradient>
+<pattern id="gr{uid}" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity=".05"/></pattern>
+<clipPath id="cl{uid}"><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#cl{uid})">
+<rect width="{w}" height="{h}" fill="url(#bg{uid})"/>
+<rect width="{w}" height="{h}" fill="url(#gr{uid})"/>
+<rect width="{w}" height="{h}" fill="url(#gl{uid})"/>
+<rect class="sweep" x="0" y="1" width="{w*0.4:.0f}" height="2" fill="url(#sw{uid})"/>
+</g>
+<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="16" fill="none" stroke="url(#bd{uid})" stroke-width="1.5"/>''')
+
+
+def pills(svg, x, y, tags, maxw, size=13):
+    cx, cy = x, y
+    for t in tags:
+        tw = width(t, "mono", size) + 20
+        if cx + tw > x + maxw:
+            cx, cy = x, cy + 32
+        svg.raw(f'<rect x="{cx:.1f}" y="{cy}" width="{tw:.1f}" height="24" rx="12" fill="{A1}" fill-opacity=".08" stroke="{A1}" stroke-opacity=".35"/>')
+        svg.text(cx + 10, cy + 16.5, t, "mono", size, A1)
+        cx += tw + 8
+    return cy + 24
+
+
+def project_card(path, idx, title, desc, tags, w=480, tag_label="PROJECT", min_h=0, dry=False):
+    pad = 28
+    body_lines = wrap(desc, "body", 15, w - 2 * pad)
+    # height: label + title + desc + tags
+    svg = SVG(w, 10)
+    y = pad + 12
+    parts_y = {}
+    parts_y["label"] = y
+    y += 34
+    parts_y["title"] = y
+    y += 14
+    parts_y["desc"] = y + 16
+    y = parts_y["desc"] + (len(body_lines) - 1) * 22 + 22
+    # tags rows estimate
+    rows, cx = 1, 0
+    for t in tags:
+        tw = width(t, "mono", 13) + 28
+        if cx + tw > w - 2 * pad:
+            rows, cx = rows + 1, 0
+        cx += tw
+    parts_y["tags"] = y
+    h = max(int(y + rows * 32 - 8 + pad), min_h)
+    if dry:
+        return h
+    svg.h = h
+    frame(svg, w, h, idx)
+    svg.raw(f'<circle class="dot" cx="{pad+4}" cy="{parts_y["label"]-4}" r="4" fill="{A1}"/>')
+    svg.text(pad + 16, parts_y["label"], f"{tag_label} {idx:02d}" + ("  ·  ONGOING" if "Ongoing" in desc else ""), "mono", 12, DIM, 'letter-spacing="2"')
+    svg.text(pad, parts_y["title"], title, "title", 22, TEXT)
+    for i, ln in enumerate(body_lines):
+        svg.text(pad, parts_y["desc"] + i * 22, ln, "body", 15, MUTED)
+    pills(svg, pad, parts_y["tags"], tags, w - 2 * pad)
+    open(os.path.join(OUT, path), "w").write(svg.render(ANIM))
+
+
+def heading(path, label, w=980, h=56):
+    svg = SVG(w, h)
+    svg.raw(f'<defs><linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{A1}"/><stop offset="1" stop-color="{A2}" stop-opacity="0"/></linearGradient></defs>')
+    svg.text(0, 34, "//", "mono", 22, A1)
+    svg.text(34, 34, label, "title", 24, TEXT)
+    tw = 34 + width(label, "title", 24) + 18
+    svg.raw(f'<rect x="{tw:.0f}" y="26" width="{w - tw:.0f}" height="1.5" fill="url(#hl)" opacity=".6"/>')
+    open(os.path.join(OUT, path), "w").write(svg.render())
+
+
+def header(path, w=980, h=170):
+    svg = SVG(w, h)
+    frame(svg, w, h, "h")
+    svg.text(40, 82, "Satyajit S", "title", 48, TEXT)
+    svg.raw(f'<circle class="dot" cx="46" cy="118" r="5" fill="{A1}"/>')
+    svg.text(62, 123, "robotics  ·  physical AI  ·  robot learning", "mono", 18, MUTED)
+    open(os.path.join(OUT, path), "w").write(svg.render(ANIM))
+
+
+def interests(path, items, w=980):
+    pad = 32
+    svg = SVG(w, 10)
+    cx, cy, size = pad, pad, 15
+    rows = []
+    for t in items:
+        tw = width(t, "body", size) + 40
+        if cx + tw > w - pad:
+            cx, cy = pad, cy + 46
+        rows.append((cx, cy, tw, t))
+        cx += tw + 12
+    svg.h = h = cy + 34 + pad
+    frame(svg, w, h, "i")
+    for x, y, tw, t in rows:
+        svg.raw(f'<rect x="{x:.1f}" y="{y}" width="{tw:.1f}" height="34" rx="17" fill="#ffffff" fill-opacity=".03" stroke="{A2}" stroke-opacity=".45"/>')
+        svg.raw(f'<circle cx="{x+16:.1f}" cy="{y+17}" r="3.5" fill="{A1}"/>')
+        svg.text(x + 28, y + 22.5, t, "body", size, TEXT)
+    open(os.path.join(OUT, path), "w").write(svg.render(ANIM))
+
+
+os.makedirs(OUT, exist_ok=True)
+header("header.svg")
+heading("h-interests.svg", "interests")
+heading("h-projects.svg", "projects")
+heading("h-activity.svg", "contributions")
+interests("interests.svg", ["Physical AI", "Robotic Manipulation", "Humanoid Locomotion", "Imitation Learning",
+                            "Vision-Language-Action Models", "Reinforcement Learning", "Sim-to-Real", "World Models"])
+
+P = [
+    ("g1-blind-walking.svg", "G1 Blind Walking",
+     "A walking policy for the Unitree G1 humanoid that follows speed and turn commands using only IMU and joint encoders. "
+     "Trained with PPO in mjlab and tested unchanged in MuJoCo and PyBullet, with a domain randomization ablation.",
+     ["mjlab", "MuJoCo Warp", "RSL-RL PPO", "ONNX", "PyBullet"], 980),
+    ("vla-bimanual.svg", "VLA Bimanual Stacking",
+     "Two SO-101 arms stacking objects together, driven by vision-language-action policies trained on teleoperated demos.",
+     ["LeRobot", "ACT", "SmolVLA", "π0", "GR00T"], 480),
+    ("td3-autonav.svg", "TD3-AutoNav",
+     "A TD3 agent that drives a TurtleBot3 through Gazebo mazes from LiDAR scans and handles layouts it has never seen.",
+     ["ROS 2", "Gazebo", "Stable-Baselines3", "TD3"], 480),
+    ("cartesian-5dof.svg", "Cartesian Control, 5-DOF Arm",
+     "Real-time Cartesian teleoperation of a custom 5-DOF arm through MoveIt Servo and ros2_control on real motors.",
+     ["ROS 2", "MoveIt 2", "MoveIt Servo", "ros2_control"], 480),
+    ("vizdoom-qa.svg", "RL QA Tester (ViZDoom)",
+     "Ongoing team project: an RL tester explores generated Doom levels with planted bugs, checked against a hidden answer key.",
+     ["ViZDoom", "Gymnasium", "PyTorch", "PPO"], 480),
+    ("grayscale2rgb.svg", "grayscale2rgb",
+     "Colourises grayscale face images with a DDPM and a UNet conditioned on the grayscale input.",
+     ["PyTorch", "DDPM", "UNet"], 480),
+    ("stable-diffusion.svg", "Stable Diffusion from Scratch",
+     "Stable Diffusion v1.5 rebuilt module by module in PyTorch: VAE, CLIP text encoder, UNet and sampler.",
+     ["PyTorch", "CLIP", "VAE", "DDPM"], 480),
+]
+small_h = max(project_card(f, i, t, d, tags, w, dry=True) for i, (f, t, d, tags, w) in enumerate(P, 1) if w == 480)
+for i, (f, t, d, tags, w) in enumerate(P, 1):
+    project_card(f, i, t, d, tags, w, min_h=small_h if w == 480 else 0)
+print("ok")

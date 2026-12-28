@@ -12,12 +12,12 @@ This summer I was a research intern at e-Yantra, IIT Bombay (eYSIP 2026), on VLA
 
 <br/>
 
-**[g1-blind-walking](https://github.com/Satyajit-147/g1-blind-walking)** — a Unitree G1 humanoid that walks using only its IMU and joint encoders. PPO in mjlab, tested sim-to-sim in MuJoCo and PyBullet.<br/>
-**[grayscale2rgb](https://github.com/Satyajit-147/grayscale2rgb)** — colourises grayscale faces with a conditional diffusion model and a custom UNet.<br/>
-**[TD3-AutoNav](https://github.com/Satyajit-147/TD3-AutoNav)** — a TD3 agent that drives a TurtleBot3 through Gazebo mazes from LiDAR, including ones it has never seen.<br/>
-**[cartesian-control](https://github.com/Satyajit-147/cartesian-control-for-5-DOF-manipulator)** — real-time Cartesian teleoperation of a custom 5-DOF arm with MoveIt Servo and ros2_control.<br/>
-**[stable-diffusion](https://github.com/Satyajit-147/stable-diffusion)** — Stable Diffusion v1.5 rebuilt module by module in PyTorch.<br/>
-**RL QA Tester** — ongoing: an RL agent that plays generated Doom levels to find planted bugs.
+`humanoid` **[g1-blind-walking](https://github.com/Satyajit-147/g1-blind-walking)** — a Unitree G1 humanoid that walks using only its IMU and joint encoders. PPO in mjlab, tested sim-to-sim in MuJoCo and PyBullet.<br/>
+`diffusion` **[grayscale2rgb](https://github.com/Satyajit-147/grayscale2rgb)** — colourises grayscale faces with a conditional diffusion model and a custom UNet.<br/>
+`navigation` **[TD3-AutoNav](https://github.com/Satyajit-147/TD3-AutoNav)** — a TD3 agent that drives a TurtleBot3 through Gazebo mazes from LiDAR, including ones it has never seen.<br/>
+`manipulation` **[cartesian-control](https://github.com/Satyajit-147/cartesian-control-for-5-DOF-manipulator)** — real-time Cartesian teleoperation of a custom 5-DOF arm with MoveIt Servo and ros2_control.<br/>
+`generative` **[stable-diffusion](https://github.com/Satyajit-147/stable-diffusion)** — Stable Diffusion v1.5 rebuilt module by module in PyTorch.<br/>
+`rl · ongoing` **RL QA Tester** — an RL agent that plays generated Doom levels to find planted bugs.
 
 Open to robotics internships and research collaborations.
 

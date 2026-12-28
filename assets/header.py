@@ -34,28 +34,47 @@ def font_face(name, path, text):
     return f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2');}}"
 
 
+def rot(values, cx, cy, dur=6):
+    """Looping, eased rotation about (cx, cy); values are degrees."""
+    vals = ";".join(f"{v} {cx} {cy}" for v in values)
+    splines = ";".join(["0.45 0 0.55 1"] * (len(values) - 1))
+    return (f'<animateTransform attributeName="transform" type="rotate" values="{vals}" dur="{dur}s" '
+            f'repeatCount="indefinite" calcMode="spline" keySplines="{splines}"/>')
+
+
+def slide(values, dur=6):
+    vals = ";".join(f"{v} 0" for v in values)
+    return f'<animateTransform attributeName="transform" type="translate" values="{vals}" dur="{dur}s" repeatCount="indefinite"/>'
+
+
 def arm(c):
-    """Line drawing of a robot arm placing a cube, in the same stroke style throughout."""
+    """Line drawing of a robot arm that slowly reaches between two cubes, gripper kept vertical."""
     st = f'fill="none" stroke="{c["line"]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'
     soft = f'fill="none" stroke="{c["soft"]}" stroke-width="2" stroke-linecap="round"'
+    sh, el = (0, 9, 0, -7, 0), (0, -14, 0, 10, 0)
+    wr = tuple(-(a + b) for a, b in zip(sh, el))
     return f'''<g transform="translate(600 28)">
 <path d="M0 196H300" {st}/>
 <path d="M20 208H120M150 208H200M228 208H280" {soft}/>
 <path d="M58 196V176H118V196" {st}/>
 <path d="M70 176V160H106V176" {st}/>
+<path d="M150 120A110 110 0 0 1 262 120" fill="none" stroke="{c["soft"]}" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+<g>{rot(sh, 88, 150)}
+  <path d="M95 142L150 70M81 143L136 61" {st}/>
+  <g>{rot(el, 146, 60)}
+    <circle cx="146" cy="60" r="11" {st}/>
+    <path d="M156 55L218 78M153 68L213 90" {st}/>
+    <g>{rot(wr, 222, 88)}
+      <circle cx="222" cy="88" r="8" {st}/>
+      <path d="M222 96V110M210 110H234" {st}/>
+      <path d="M212 110V126" {st}>{slide((0, 0, 3, 0, 0))}</path>
+      <path d="M232 110V126" {st}>{slide((0, 0, -3, 0, 0))}</path>
+    </g>
+  </g>
+</g>
 <circle cx="88" cy="150" r="10" {st}/>
-<path d="M95 142L150 70" {st}/>
-<path d="M81 143L136 61" {st}/>
-<circle cx="146" cy="60" r="11" {st}/>
-<path d="M156 55L218 78" {st}/>
-<path d="M153 68L213 90" {st}/>
-<circle cx="222" cy="88" r="8" {st}/>
-<path d="M222 96V110" {st}/>
-<path d="M210 110H234" {st}/>
-<path d="M212 110V126M232 110V126" {st}/>
 <rect x="206" y="166" width="30" height="30" rx="2" {st}/>
-<rect x="244" y="176" width="20" height="20" rx="2" {soft}/>
-<path d="M222 132V144" stroke="{c["soft"]}" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+<rect x="250" y="176" width="20" height="20" rx="2" {soft}/>
 </g>'''
 
 

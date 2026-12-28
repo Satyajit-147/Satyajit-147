@@ -1,30 +1,41 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg"/>
   <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg"/>
-  <img src="./assets/header-light.svg" width="100%" alt="Satyajit S. Robotics and robot learning. Chennai, India."/>
+  <img src="./assets/header-light.svg" width="100%" alt="Satyajit S. Robot learning and physical AI."/>
 </picture>
 
-I'm a 3rd-year Computer Science student at IIITDM Kancheepuram. I work on robot learning: getting robots to pick up skills from demonstrations and from trial and error, first in simulation and then on real hardware.
+3rd-year Computer Science student at IIITDM Kancheepuram. I teach robots new skills from demonstrations and from trial and error, in simulation first and then on real hardware.
 
-This summer I was a research intern at e-Yantra, IIT Bombay (eYSIP 2026), on VLA-based bimanual stacking. Two SO-101 arms, teleoperated demos, and four policies (ACT, SmolVLA, π0, GR00T) trained and compared on stacking, pick-and-place and arranging cups. [Watch the project video](https://www.youtube.com/watch?v=UEJENM4Q0_8).
+### Experience
 
-[portfolio](https://satyajit-147.github.io/portfolio/) · [résumé](./Satyajit_S_Resume.pdf) · [linkedin](https://www.linkedin.com/in/satyajit06/) · [satyajitgr9@gmail.com](mailto:satyajitgr9@gmail.com)
+<table>
+  <tr>
+    <td width="42%"><a href="https://www.youtube.com/watch?v=UEJENM4Q0_8"><img src="./assets/eysip.jpg" width="100%" alt="Two SO-101 arms stacking cubes. Watch on YouTube"/></a></td>
+    <td>
+      <b>e-Yantra Summer Internship, IIT Bombay</b> · 2026<br/>
+      VLA-based bimanual stacking with two SO-101 arms. Collected teleoperated demos, then trained and compared ACT, SmolVLA, π0 and GR00T on stacking, pick-and-place and arranging cups.<br/><br/>
+      <a href="https://www.youtube.com/watch?v=UEJENM4Q0_8">▶ Watch the project video</a>
+    </td>
+  </tr>
+</table>
 
-<br/>
+### Projects
 
-`humanoid` **[g1-blind-walking](https://github.com/Satyajit-147/g1-blind-walking)** — a Unitree G1 humanoid that walks using only its IMU and joint encoders. PPO in mjlab, tested sim-to-sim in MuJoCo and PyBullet.<br/>
-`diffusion` **[grayscale2rgb](https://github.com/Satyajit-147/grayscale2rgb)** — colourises grayscale faces with a conditional diffusion model and a custom UNet.<br/>
-`navigation` **[TD3-AutoNav](https://github.com/Satyajit-147/TD3-AutoNav)** — a TD3 agent that drives a TurtleBot3 through Gazebo mazes from LiDAR, including ones it has never seen.<br/>
-`manipulation` **[cartesian-control](https://github.com/Satyajit-147/cartesian-control-for-5-DOF-manipulator)** — real-time Cartesian teleoperation of a custom 5-DOF arm with MoveIt Servo and ros2_control.<br/>
-`generative` **[stable-diffusion](https://github.com/Satyajit-147/stable-diffusion)** — Stable Diffusion v1.5 rebuilt module by module in PyTorch.<br/>
-`rl · ongoing` **RL QA Tester** — an RL agent that plays generated Doom levels to find planted bugs.
+| Project | Area | What it does |
+|---|---|---|
+| [g1‑blind‑walking](https://github.com/Satyajit-147/g1-blind-walking) | `humanoid` | Unitree G1 walking on IMU and joint encoders only. PPO in mjlab, tested sim-to-sim in MuJoCo and PyBullet. |
+| [grayscale2rgb](https://github.com/Satyajit-147/grayscale2rgb) | `diffusion` | Colourises grayscale faces with a conditional diffusion model and a custom UNet. |
+| [TD3‑AutoNav](https://github.com/Satyajit-147/TD3-AutoNav) | `navigation` | TD3 agent driving a TurtleBot3 through Gazebo mazes from LiDAR, including unseen ones. |
+| [cartesian‑control](https://github.com/Satyajit-147/cartesian-control-for-5-DOF-manipulator) | `manipulation` | Real-time Cartesian teleoperation of a custom 5-DOF arm with MoveIt Servo and ros2_control. |
+| [stable‑diffusion](https://github.com/Satyajit-147/stable-diffusion) | `generative` | Stable Diffusion v1.5 rebuilt module by module in PyTorch. |
+| RL QA Tester | `rl · ongoing` | An RL agent that plays generated Doom levels to find planted bugs. |
 
-Open to robotics internships and research collaborations.
-
-<br/>
+### Activity
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Satyajit-147/Satyajit-147/output/snake-dark.svg"/>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Satyajit-147/Satyajit-147/output/snake-light.svg"/>
   <img src="https://raw.githubusercontent.com/Satyajit-147/Satyajit-147/output/snake-light.svg" width="100%" alt="Contribution snake"/>
 </picture>
+
+<p align="center"><sub><a href="https://satyajit-147.github.io/portfolio/">portfolio</a> · <a href="./Satyajit_S_Resume.pdf">résumé</a> · <a href="https://www.linkedin.com/in/satyajit06/">linkedin</a> · <a href="mailto:satyajitgr9@gmail.com">email</a> · open to robotics internships and research collaborations</sub></p>

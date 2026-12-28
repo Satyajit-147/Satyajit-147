@@ -12,7 +12,7 @@ FD = "/usr/share/fonts/truetype/lato/"
 FONTS = {"bold": FD + "Lato-Bold.ttf", "reg": FD + "Lato-Regular.ttf"}
 
 NAME = "Satyajit S"
-SUB = "Robotics and robot learning. Chennai, India."
+SUB = "Robot learning and physical AI"
 TAG = "Learns from demos. Trains in sim. Tests on real arms."
 
 THEMES = {
@@ -102,7 +102,7 @@ def arm(c):
     cb = [f"{cx - A_X:.2f} {cy - (DOWN_Y + GRIP_DROP):.2f}" for *_, (cx, cy), _ in fr]
     op = [f"{a:.2f}" for *_, a in fr]
     cy0 = DOWN_Y + GRIP_DROP
-    return f'''<g transform="translate(600 28)">
+    return f'''<g transform="translate(36 28)">
 <path d="M0 196H300" {st}/>
 <path d="M20 208H120M150 208H200M228 208H280" {soft}/>
 <path d="M58 196V176H118V196" {st}/>
@@ -133,9 +133,10 @@ def header(theme):
     css = font_face("hb", FONTS["bold"], NAME) + font_face("hr", FONTS["reg"], SUB + TAG)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260">
 <style>{css}</style>
-<text x="44" y="130" font-family="hb" font-size="54" fill="{c["ink"]}">{escape(NAME)}</text>
-<text x="46" y="172" font-family="hr" font-size="20" fill="{c["sub"]}">{escape(SUB)}</text>
-<text x="46" y="204" font-family="hr" font-size="14" fill="{c["tag"]}">{escape(TAG)}</text>
+<path d="M392 70V210" stroke="{c["soft"]}" stroke-width="1"/>
+<text x="428" y="124" font-family="hb" font-size="54" fill="{c["ink"]}">{escape(NAME)}</text>
+<text x="430" y="164" font-family="hr" font-size="20" fill="{c["sub"]}">{escape(SUB)}</text>
+<text x="430" y="196" font-family="hr" font-size="14" fill="{c["tag"]}">{escape(TAG)}</text>
 {arm(c)}
 </svg>'''
     open(os.path.join(OUT, f"header-{theme}.svg"), "w").write(svg)
